@@ -1,12 +1,12 @@
-with artists as (
+with snapshots as (
 
-    select * from {{ ref('stg_artists') }}
+  select * from {{ ref('int_weekly_snapshots') }}
 
 ),
 
-snapshots as (
+artists as (
 
-    select * from {{ ref('stg_artist_snapshots') }}
+    select * from {{ ref('stg_artists') }}
 
 ),
 
