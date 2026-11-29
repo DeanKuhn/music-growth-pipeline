@@ -1,5 +1,3 @@
-{{ config(materialized='table') }}
-
 with stats as (
 
     select * from {{ ref('genre_stats') }}

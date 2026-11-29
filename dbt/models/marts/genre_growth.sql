@@ -6,20 +6,14 @@ with growth as (
 
 genre_artists as (
 
-    select * from {{ ref('stg_genre_artists') }}
-
-),
-
-genres as (
-
-    select * from {{ ref('stg_genres') }}
+    select * from {{ ref('int_artist_genres') }}
 
 ),
 
 final as (
 
     select
-        ge.genre,
+        ga.genre,
         count(ga.artist_id) as artist_count,
 
         round(
@@ -37,7 +31,7 @@ final as (
 
     from growth gr
     join genre_artists ga on gr.artist_id = ga.artist_id
-    join genres ge on ga.genre_id = ge.genre_id
+
     group by genre
     having count(*) >= 50
 

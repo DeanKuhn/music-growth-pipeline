@@ -1,5 +1,3 @@
-{{ config(materialized='table') }}
-
 with base as (
 
     select * from {{ ref('int_artist_base') }}
@@ -21,11 +19,12 @@ panel as (
 primary_genre as (
 
     select
-        ga.artist_id,
-        (array_agg(g.genre order by ga.rank_in_genre))[1] as genre
-    from {{ ref('stg_genre_artists') }} ga
-    join {{ ref('stg_genres') }} g using (genre_id)
-    group by ga.artist_id
+        artist_id,
+        genre
+
+    from {{ ref('int_artist_genres') }}
+    
+    where is_primary_genre
 
 ),
 

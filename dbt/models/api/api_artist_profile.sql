@@ -1,5 +1,3 @@
-{{ config(materialized='table') }}
-
 with base as (
 
     select * from {{ ref('int_artist_base') }}
@@ -56,12 +54,13 @@ growth as (
 artist_genres as (
 
     select
-        ga.artist_id,
-        array_agg(g.genre order by ga.rank_in_genre) as genres,
-        (array_agg(g.genre order by ga.rank_in_genre))[1] as primary_genre
-    from {{ ref('stg_genre_artists') }} ga
-    join {{ ref('stg_genres') }} g using (genre_id)
-    group by ga.artist_id
+        artist_id,
+        array_agg(genre order by rank_in_genre, genre_id) as genres,
+        max(genre) filter (where is_primary_genre) as primary_genre
+
+    from {{ ref('int_artist_genres') }}
+
+    group by artist_id
 
 ),
 
