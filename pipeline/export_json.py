@@ -107,17 +107,6 @@ def export_all(cur):
     print(f"  genres: {len(rows)} rows")
 
     cur.execute("""
-        select cohort_type, cohort_key, snapshot_date, week_number,
-               artist_count, p25_indexed, median_indexed,
-               p75_indexed, median_pct_change
-        from api_cohort_weekly
-        order by cohort_type, cohort_key, snapshot_date
-    """)
-    rows = cur.fetchall()
-    write_json("cohort.json", rows)
-    print(f"  cohort: {len(rows)} rows")
-
-    cur.execute("""
         select artists_total, artists_with_profile, artists_searchable,
                artists_with_genre, artists_with_similar, genres_total,
                artists_with_history, snapshot_rows, snapshot_dates,
