@@ -14,7 +14,7 @@ observed as (
 
   from snapshots
 
-  where snapshot_date >= '{{ var("series_start_date", "2026-05-10") }}'::date
+  where snapshot_date >= '{{ var("series_start_date") }}'::date
 
 ),
 

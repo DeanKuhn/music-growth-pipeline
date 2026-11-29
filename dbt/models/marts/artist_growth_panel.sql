@@ -7,7 +7,7 @@ with windowed as (
   
   from {{ ref('int_weekly_snapshots') }}
 
-  where snapshot_date >= '{{ var('panel_start_date', '2026-08-09') }}'::date
+  where snapshot_date >= '{{ var('panel_start_date') }}'::date
 
 ),
 
