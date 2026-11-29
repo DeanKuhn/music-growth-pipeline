@@ -32,7 +32,7 @@ def write_json(path, data):
 def export_all(cur):
     cur.execute("""
         select artist_id, slug, display_name, mbid, size_band, size_band_sort,
-               listener_percentile, genres, primary_genre, min_page,
+               listener_percentile, genres, primary_genre,
                global_rank, weeks_tracked, series_start_date, series_end_date,
                starting_listeners, latest_listeners, latest_playcount,
                total_listener_delta, total_pct_growth, avg_weekly_pct_change,
