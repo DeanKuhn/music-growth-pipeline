@@ -4,53 +4,6 @@ with base as (
 
 ),
 
-series as (
-
-    select
-        artist_id,
-        count(*) as weeks_tracked,
-        min(snapshot_date) as series_start_date,
-        max(snapshot_date) as series_end_date,
-
-        (array_agg(listeners order by snapshot_date asc))[1]
-            as starting_listeners,
-        (array_agg(listeners order by snapshot_date desc))[1]
-            as latest_listeners,
-        (array_agg(playcount order by snapshot_date desc))[1]
-            as latest_playcount,
-
-        avg(listener_pct_change) as avg_weekly_pct_change
-
-    from {{ ref('api_artist_timeseries') }}
-    group by artist_id
-
-),
-
-growth as (
-
-    select
-        artist_id,
-        weeks_tracked,
-        series_start_date,
-        series_end_date,
-        starting_listeners,
-        latest_listeners,
-        latest_playcount,
-        round(avg_weekly_pct_change, 2) as avg_weekly_pct_change,
-
-        latest_listeners - starting_listeners as total_listener_delta,
-
-        case when weeks_tracked >= 2 then
-            round(
-                (latest_listeners - starting_listeners)::numeric /
-                nullif(starting_listeners, 0) * 100, 2
-            )
-        end as total_pct_growth
-
-    from series
-
-),
-
 artist_genres as (
 
     select
@@ -83,19 +36,18 @@ joined as (
         coalesce(ag.genres, array[]::text[]) as genres,
         ag.primary_genre,
 
-        g.weeks_tracked,
-        g.series_start_date,
-        g.series_end_date,
-        g.starting_listeners,
-        g.latest_listeners,
-        g.latest_playcount,
-        g.total_listener_delta,
-        g.total_pct_growth,
-        g.avg_weekly_pct_change
+        b.weeks_tracked,
+        b.first_snapshot_date as series_start_date,
+        b.latest_snapshot_date as series_end_date,
+        b.starting_listeners,
+        b.latest_listeners,
+        b.latest_playcount,
+        b.total_listener_delta,
+        b.total_pct_growth,
+        b.avg_weekly_pct_change
 
     from base b
     left join {{ ref('artist_chart_position') }} t using (artist_id)
-    left join growth g using (artist_id)
     left join artist_genres ag using (artist_id)
 
 ),

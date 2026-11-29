@@ -73,9 +73,9 @@ final as (
         -- Analysis window, which starts later than first_snapshot_date —
         -- the first two dates are partial populations (see Data History).
         (select count(distinct snapshot_date)
-            from {{ ref('api_artist_timeseries') }}) as weeks_in_series,
+            from {{ ref('int_weekly_snapshots') }}) as weeks_in_series,
         (select min(snapshot_date)
-            from {{ ref('api_artist_timeseries') }}) as series_start_date,
+            from {{ ref('int_weekly_snapshots') }}) as series_start_date,
 
         current_timestamp as built_at
 

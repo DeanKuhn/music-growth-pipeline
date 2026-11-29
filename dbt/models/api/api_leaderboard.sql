@@ -1,22 +1,26 @@
 with candidates as (
 
     select
-        artist_id,
-        slug,
-        display_name,
-        size_band,
-        primary_genre,
-        weeks_tracked,
-        latest_listeners,
-        total_listener_delta,
-        total_pct_growth
-    from {{ ref('api_artist_profile') }}
+        b.artist_id,
+        b.slug,
+        b.display_name,
+        b.size_band,
+        g.genre as primary_genre,
+        b.weeks_tracked,
+        b.latest_listeners,
+        b.total_listener_delta,
+        b.total_pct_growth
+    from {{ ref('int_artist_base') }} b
+    
+    left join {{ ref('int_artist_genres') }} g
+      on b.artist_id = g.artist_id and g.is_primary_genre
+
     where is_display_safe
-      and artist_id not in (select artist_id from {{ ref('excluded_artists') }})
-      and total_pct_growth is not null
-      and starting_listeners >= {{ var('min_leaderboard_listeners', 1000) }}
-      and weeks_tracked = (
-          select max(weeks_tracked) from {{ ref('api_artist_profile') }}
+      and b.artist_id not in (select artist_id from {{ ref('excluded_artists') }})
+      and b.total_pct_growth is not null
+      and b.starting_listeners >= {{ var('min_leaderboard_listeners', 1000) }}
+      and b.weeks_tracked = (
+          select max(weeks_tracked) from {{ ref('int_artist_base') }}
       )
 
 ),

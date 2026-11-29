@@ -52,11 +52,12 @@ joined as (
         p.weeks_tracked
 
     from deduped d
-    join {{ ref('api_artist_profile') }} p
+    join {{ ref('int_artist_base') }} p
         on d.similar_artist_id = p.artist_id
-    join {{ ref('api_artist_search') }} src
+        and p.is_display_safe
+    join {{ ref('int_artist_base') }} src
         on d.artist_id = src.artist_id
-    where p.is_display_safe
+        and src.is_display_safe
 
 ),
 
