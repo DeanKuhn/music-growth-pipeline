@@ -79,3 +79,11 @@ models:
         description: False if the name matches the profanity pattern.
       - name: listener_percentile
         description: Percentile rank of latest_listeners across all artists, 0-1.
+      - name: avg_weekly_pct_change
+        description: Mean of listener_pct_change across the artist's weekly series. Week 1 (null) is skipped.
+      - name: total_listener_delta
+        description: latest_listeners - starting_listeners.
+      - name: total_pct_growth
+        description: >
+          Percent change from starting_listeners to latest_listeners. Null when
+          weeks_tracked < 2 or starting_listeners = 0.
