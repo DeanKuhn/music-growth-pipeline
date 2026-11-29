@@ -46,6 +46,7 @@ def export_all(cur):
                listeners, playcount, listener_delta,
                listener_pct_change, listeners_indexed
         from api_artist_timeseries
+        order by artist_id, snapshot_date
     """)
     timeseries = cur.fetchall()
 
@@ -54,6 +55,7 @@ def export_all(cur):
                latest_listeners, total_pct_growth,
                similarity_score, rank
         from api_artist_similar
+        order by artist_id, rank
     """)
     similar = cur.fetchall()
 
