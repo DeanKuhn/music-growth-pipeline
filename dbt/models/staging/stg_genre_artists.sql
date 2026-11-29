@@ -1,7 +1,5 @@
 select
-    id as genre_artist_id,
     genre_id,
     artist_id,
-    rank_in_genre,
-    fetched_at
-from {{ source('public', 'genre_artists') }}
+    rank_in_genre
+from {{ source('lastfm', 'genre_artists') }}

@@ -1,0 +1,135 @@
+version: 2
+
+sources:
+  - name: lastfm
+    schema: public
+    description: >
+      Raw tables written by the Python ingestion scripts. Read-only to dbt.
+      Keys, foreign keys and NOT NULLs are enforced by Postgres (sql/schema.sql),
+      so they are documented here rather than tested. Staging models are
+      intentionally lean: they carry only the columns downstream models read,
+      not a full mirror of these tables.
+    tables:
+      - name: artists
+        description: >
+          Raw artist records seeded from Last.fm charts and genre/similarity scripts.
+          Unique on lower(btrim(name)) (DB index).
+        columns:
+          - name: id
+            description: Primary key (DB constraint).
+          - name: name
+            description: Artist name as returned by Last.fm. Not null (DB constraint).
+          - name: mbid
+            description: MusicBrainz ID. Nullable; unique when present (DB constraint).
+          - name: created_at
+            description: Timestamp when the artist was inserted. Not null (DB constraint).
+
+      - name: artist_snapshots
+        description: >
+          Weekly listener and playcount snapshots fetched via artist.getInfo.
+          Unique on (artist_id, snapshot_date) (DB constraint).
+        columns:
+          - name: id
+            description: Primary key (DB constraint).
+          - name: artist_id
+            description: FK to artists. Not null (DB constraint).
+          - name: listeners
+            description: Cumulative all-time unique listeners. Not null (DB constraint).
+          - name: playcount
+            description: Cumulative all-time scrobbles. Not null (DB constraint).
+          - name: snapshot_date
+            description: Week anchor (Sunday) of the snapshot run. Not null (DB constraint).
+
+      - name: weekly_charts
+        description: >
+          Chart appearance records from chart.getTopArtists.
+          Unique on (artist_id, page, rank, snapshot_date) (DB index).
+        data_tests:
+          - dbt_utils.unique_combination_of_columns:
+              arguments:
+                combination_of_columns:
+                  - page
+                  - rank
+                  - snapshot_date
+        columns:
+          - name: id
+            description: Primary key (DB constraint).
+          - name: artist_id
+            description: FK to artists. Not null (DB constraint).
+          - name: rank
+            description: Position within the page (1-5). Not null (DB constraint).
+            data_tests:
+              - dbt_utils.accepted_range:
+                  arguments:
+                    min_value: 1
+                    max_value: 5
+          - name: page
+            description: Chart page (1-2000). Deeper pages = smaller artists. Not null (DB constraint).
+            data_tests:
+              - dbt_utils.accepted_range:
+                  arguments:
+                    min_value: 1
+                    max_value: 2000
+          - name: snapshot_date
+            description: Date the chart was scraped. Not null (DB constraint).
+
+      - name: artist_similarities
+        description: >
+          Similar artist relationships fetched via artist.getSimilar.
+          Unique on (artist_id, similar_name) (DB constraint).
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "artist_id != similar_artist_id"
+              config:
+                severity: warn
+        columns:
+          - name: id
+            description: Primary key (DB constraint).
+          - name: artist_id
+            description: FK to artists; the artist that was queried. Not null (DB constraint).
+          - name: similar_artist_id
+            description: FK to artists (DB constraint). Null when the similar artist isn't in the database.
+          - name: similar_name
+            description: Similar artist's name as returned by Last.fm. Not null (DB constraint).
+          - name: similar_mbid
+            description: Similar artist's MusicBrainz ID. Nullable.
+          - name: similarity_score
+            description: Last.fm match score, 0-1. Not null (DB constraint).
+            data_tests:
+              - dbt_utils.accepted_range:
+                  arguments:
+                    min_value: 0
+                    max_value: 1
+          - name: fetched_at
+            description: Date the relationship was fetched. Not null (DB constraint).
+
+      - name: genres
+        description: Genre/tag list seeded from Last.fm tag.getTopArtists.
+        columns:
+          - name: id
+            description: Primary key (DB constraint).
+          - name: genre
+            description: Genre tag name. Unique, not null (DB constraint).
+          - name: fetched_at
+            description: Date the genre was seeded. Not null (DB constraint).
+
+      - name: genre_artists
+        description: >
+          Artist-to-genre associations with rank within each genre.
+          Unique on (genre_id, artist_id) (DB constraint).
+        columns:
+          - name: id
+            description: Primary key (DB constraint).
+          - name: genre_id
+            description: FK to genres. Not null (DB constraint).
+          - name: artist_id
+            description: FK to artists. Not null (DB constraint).
+          - name: rank_in_genre
+            description: Artist's position in the genre's top-artists list. Not null (DB constraint).
+            data_tests:
+              - dbt_utils.accepted_range:
+                  arguments:
+                    min_value: 1
+          - name: fetched_at
+            description: Date the association was fetched. Not null (DB constraint).
