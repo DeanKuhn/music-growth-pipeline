@@ -31,12 +31,11 @@ flowchart LR
     A[Last.fm API] -->|Python| B[(Postgres)]
     B -->|dbt staging + marts| C[(Serving layer)]
     C --> D[Static site<br/>Caddy file_server]
-    C --> E[Power BI report]
     F[Cron<br/>weekly, retired] -.triggered.-> A
     D --> G[music.deanslist.dev]
 ```
 
-The API only returns cumulative all-time stats, so the pipeline snapshotted each artist weekly (2026-05-10 → 2026-11-29) and built a longitudinal dataset via dbt. The web app and Power BI report read from a narrow, pre-joined serving layer — never directly from the marts.
+The API only returns cumulative all-time stats, so the pipeline snapshotted each artist weekly (2026-05-10 → 2026-11-29) and built a longitudinal dataset via dbt. The web app reads from a narrow, pre-joined serving layer — never directly from the marts.
 
 ## Tech Stack
 
@@ -47,7 +46,7 @@ The API only returns cumulative all-time stats, so the pipeline snapshotted each
 | Storage | Postgres (self-hosted) |
 | Transformation | dbt (dbt-postgres) |
 | Automation | Cron (weekly, on-server; retired 2026-11-29) |
-| Reporting | Power BI (live Postgres connection) |
+| Reporting | Power BI (retired; not running) |
 | Web app | HTML / Tailwind CSS / vanilla JS |
 | Hosting | Hetzner Cloud behind Caddy (auto-HTTPS, static file_server) |
 

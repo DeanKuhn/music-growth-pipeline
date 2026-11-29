@@ -48,7 +48,7 @@ When Dean asks for implementation help:
 Python ingestion → Postgres (self-hosted on Hetzner) → dbt (dbt-postgres) → SQL
 analyses. Source: Last.fm API (key auth, read-only). Automation: cron job on
 server (`weekly_snapshot.sh`), retired 2026-11-29 when Last.fm paywalled its API —
-the pipeline is frozen. Power BI report on a live Postgres connection.
+the pipeline is frozen. The Power BI report is retired (not running).
 Web app: static HTML + Tailwind (standalone CLI, v4) + vanilla JS, served by
 Caddy on the same Hetzner instance. Data is JSON exported from the dbt `api_*`
 models by `pipeline/export_json.py`. Old Next.js app lives on the `legacy` branch.
