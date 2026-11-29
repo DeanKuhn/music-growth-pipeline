@@ -7,7 +7,7 @@ with final as (
         count(g.artist_id) as artist_count,
         round(avg(b.latest_listeners), 0) as avg_listeners,
         round(
-            avg(b.latest_playcount::numeric) / nullif(b.latest_listeners, 0)), 2
+            avg(b.latest_playcount::numeric / nullif(b.latest_listeners, 0)), 2
         ) as avg_plays_per_listener,
         count(
             distinct case when b.size_band_sort >= 5 then g.artist_id end
