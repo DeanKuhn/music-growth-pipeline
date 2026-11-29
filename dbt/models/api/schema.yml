@@ -67,7 +67,7 @@ models:
         tests:
           - not_null
       - name: size_band
-        description: Listener band. The sole size classification — see artist_chart_position for raw chart-depth stats (min_page, global_rank), which are not used for classification.
+        description: Listener band. The sole size classification — see artist_chart_position for raw chart position (global_rank), which is not used for classification.
         tests:
           - not_null
           - accepted_values:

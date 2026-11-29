@@ -48,10 +48,8 @@ models:
         description: Raw Last.fm name.
       - name: mbid
         description: MusicBrainz ID. Nullable.
-      - name: min_page
-        description: Best (lowest) chart page. Null if never charted.
       - name: global_rank
-        description: Best overall position, (page - 1) * 5 + rank. Null if never charted.
+        description: Best overall chart position, min of stg_weekly_charts.global_rank. Null if never charted.
 
   - name: genre_stats
     description: One row per genre. Size and engagement at the latest snapshot.

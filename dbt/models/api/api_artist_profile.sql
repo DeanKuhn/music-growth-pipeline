@@ -75,7 +75,6 @@ joined as (
         b.slug,
         b.is_display_safe,
 
-        t.min_page,
         t.global_rank,
 
         b.size_band,

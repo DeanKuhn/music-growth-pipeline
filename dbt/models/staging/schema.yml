@@ -30,8 +30,10 @@ models:
     columns:
       - name: artist_id
         description: FK to stg_artists.
-      - name: rank
-        description: Position within the page (1-5).
+      - name: rank_on_page
+        description: Position within the page (1-5). Raw column is `rank`.
+      - name: global_rank
+        description: Overall chart position, (page - 1) * 5 + rank_on_page (1-10,000).
       - name: page
         description: Chart page (1-2000).
       - name: snapshot_date
