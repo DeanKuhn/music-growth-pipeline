@@ -13,6 +13,16 @@ Detail behind the summaries in CLAUDE.md. Not loaded into agent context by defau
 - **Replacement finding — published in README 2026-08-03.** Still holds for this 21.7k panel; for current numbers see Issue #9. Median total growth falls monotonically with artist size, by **starting**-listener quintile: 2.67% / 2.46% / 2.10% / 1.76% / 1.71% (smallest → largest, 4,441/4,440 artists each). Window 2026-05-10 → 2026-08-02, 13 snapshots, 22,201 artists (the 6 short of 22,207 have no snapshot in-window or a zero starting count). Avg growth 7.61% / 4.32% / 3.07% / 2.47% / 2.07%; P90 16.88% / 10.24% / 6.53% / 5.03% / 3.96%. No gaps or reversals.
   - Quintiles cut on **starting** listeners, not latest — cutting on latest lets fast growers migrate upward and flattens the gradient (it yields 2.52 / 2.45 / 2.13 / 1.79 / 1.74).
   - ⚠ These supersede the figures first recorded here (2.60 / 2.51 / 2.16 / 1.81 / 1.79). Neither the starting- nor latest-listener cut reproduces those exactly, and the original query was not saved, so its population or window differed slightly. The direction, monotonicity, and magnitude are unaffected. Query is saved at `dbt/analyses/growth_by_listener_quintile.sql` — rerun it before republishing these numbers. *(2026-10-15: that analysis is deleted — it used the unequal-window method, see Issue #10. Recompute from `artist_growth_panel`.)*
+- **Re-verified on the final data (2026-11-29, last snapshot 2026-11-29). Still holds.** Median growth by starting-listener quintile falls monotonically in both equal-window cuts:
+
+  | Window | Q1 | Q2 | Q3 | Q4 | Q5 |
+  |---|---|---|---|---|---|
+  | Everyone, 08-09 → 11-29, 17 snapshots (n=37,417, `api_growth_by_quintile`) — median | 1.44 | 1.24 | 1.15 | 1.11 | 1.10 |
+  | ↳ avg / P90 | 2.96 / 6.27 | 2.38 / 5.54 | 2.10 / 4.87 | 1.75 / 3.78 | 1.50 / 3.02 |
+  | Fixed panel, every week 05-10 → 11-29, 30 snapshots (n=21,707, starting > 0) — median | 4.91 | 4.19 | 3.59 | 3.05 | 2.98 |
+  | ↳ avg / P90 | 108.75 / 29.66 | 7.25 / 17.24 | 5.21 / 10.97 | 4.27 / 8.55 | 3.65 / 6.95 |
+
+  Q4→Q5 is nearly flat in both (1.11 vs 1.10; 3.05 vs 2.98): the gradient is driven by the smaller three quintiles. Panel Q1's 108.75% average is a few tiny-start outliers — quote medians/P90, not averages. The README table (10 weeks to 2026-10-11) is now stale.
 - P90 growth for underground artists (9.16%) is 3x higher than mainstream (2.75%) — a fat tail of fast-movers
 - Both tiers grow ~0.2% per week in aggregate; mainstream adds more listeners in absolute terms due to larger base
 - Fastest-growing indie artists (100-400% over 7 weeks) concentrate in pages 1500+; split between viral spikes and steady acceleration
