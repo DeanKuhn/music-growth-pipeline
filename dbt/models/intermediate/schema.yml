@@ -1,9 +1,49 @@
 version: 2
 
 models:
+  - name: int_weekly_snapshots
+    description: >
+      One row per artist per weekly snapshot, from var('series_start_date') on.
+      Excludes the two non-weekly dates (see docs/structure.md). Single source of
+      the per-artist series; read this, not stg_artist_snapshots, for anything
+      aggregated across artists.
+    columns:
+      - name: artist_id
+        description: FK to stg_artists.
+      - name: snapshot_date
+        description: Week anchor (Sunday).
+      - name: week_number
+        description: 1-based position in this artist's series.
+      - name: listeners
+        description: Cumulative all-time unique listeners.
+      - name: playcount
+        description: Cumulative all-time scrobbles.
+      - name: listener_delta
+        description: Change in listeners since the artist's previous snapshot. Null in week 1.
+      - name: listener_pct_change
+        description: listener_delta as a percent of previous listeners. Null in week 1.
+      - name: listeners_indexed
+        description: Listeners as a percent of the artist's week-1 listeners (week 1 = 100).
+
+  - name: int_artist_genres
+    description: One row per (artist, genre) pair, with the genre name joined on.
+    columns:
+      - name: artist_id
+        description: FK to stg_artists.
+      - name: genre_id
+        description: FK to stg_genres.
+      - name: rank_in_genre
+        description: Artist's position in the genre's top-artists list.
+      - name: genre
+        description: Genre tag name.
+      - name: is_primary_genre
+        description: >
+          True for the one genre where the artist ranks highest (lowest
+          rank_in_genre; ties broken by genre_id). Exactly one per artist.
+
   - name: int_artist_base
     description: >
-      One row per artist with at least one snapshot. Single source of truth for
+      One row per artist with at least one weekly snapshot. Single source of truth for
       display names, slugs, and size bands. Profanity filtering happens here so
       no downstream model can leak an unsafe name.
     columns:
@@ -20,13 +60,13 @@ models:
       - name: slug
         description: URL slug, "<id>-<name>". Unsafe names become "<id>-redacted".
       - name: first_snapshot_date
-        description: Earliest snapshot date.
+        description: First weekly snapshot date (on or after series_start_date).
       - name: latest_snapshot_date
         description: Most recent snapshot date.
       - name: weeks_tracked
-        description: Distinct snapshot dates.
+        description: Distinct weekly snapshot dates.
       - name: starting_listeners
-        description: Listeners at first snapshot.
+        description: Listeners at first weekly snapshot.
       - name: latest_listeners
         description: Listeners at latest snapshot.
       - name: latest_playcount
