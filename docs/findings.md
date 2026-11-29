@@ -74,6 +74,18 @@ Detail behind the summaries in CLAUDE.md. Not loaded into agent context by defau
     Deleted with it: `longitudinal_analysis.sql` (stale) and the three marts only it used (`listener_growth`, `artist_growth_summary`, `weekly_growth_by_size_band`), plus `artist_similarity_network` (no consumer; `api_artist_similar` builds from `stg_artist_similarities` directly, and Power BI doesn't read it). `dbt run` does not drop relations it no longer manages, so the four relations were dropped by hand on the box.
 
     **Rule:** when a fix moves a consumer onto a new model, delete or update the old query in the same change.
+11. **Known, handled downstream (found 2026-11-29).** `artist.getSimilar` returned 4 artists as similar to themselves (`artist_id = similar_artist_id`), all fetched 2026-08-08:
+
+    | artist_id | Artist | similarity_score |
+    |---|---|---|
+    | 9969 | Benny Goodman | 0.932421 |
+    | 105129 | Глеб СамойлоFF & The Matrixx | 1.0 |
+    | 91427 | Units | 0.62097 |
+    | 9952 | SOIL&“PIMP”SESSIONS | 0.206172 |
+
+    **Cause is Last.fm, not the pipeline.** `similar_name` matches the queried artist's own name exactly, so the self-pair is in the API response, not created by name resolution in `seed_similar_artists.py`.
+
+    **Not visible on the site.** `api_artist_similar` already filters `similar_artist_id != artist_id`; none of the 4 appear in it. Raw rows left in place (rule 1). Covered by a `severity: warn` source test on `artist_similarities` so it stays visible without failing the build.
 
 ## Completed Build Log
 Stages A1-A6 of the web app (2026-07-31 → 2026-08-03): pg_trgm/unaccent extensions + 4 indexes, `tags` DDL reconciled; deduped 3,045 artist rows and extracted shared `pipeline/db.py`/`pipeline/lastfm.py`; `artist_tiers` left join and chart pages 51-499 backfilled; marts materialized as tables with `int_artist_base` built; `app_readonly` role created and verified. A4 (genre backfill via `artist.getTopTags`) was deferred to Stage B.
