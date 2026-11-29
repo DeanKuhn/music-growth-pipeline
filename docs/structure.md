@@ -73,8 +73,8 @@ Only entries with something non-obvious about them.
 | `dbt/models/api/api_genres.sql` | Left-joins `genre_growth` onto `genre_stats`. Growth columns nullable (needs ≥50 artists in `artist_growth_panel`). |
 | `web/` | Static pages + `app.js` (shared helpers) + per-page `index.js`. No server; fetches `web/data/*.json`. `styles.css` is built from `input.css` — commit the rebuilt file. |
 | `deploy.sh` | SSHes into Hetzner (`bibba@music.deanslist.dev`) and `git pull --ff-only`. No build or restart — Caddy serves `web/` directly. `DEPLOY_HOST` overridable. |
-| `weekly_snapshot.sh` | Snapshot → dbt seed/run → generate_stats → export_json → push `pipeline_stats.json`. Crontab Sundays 9am UTC. Logs to `logs/`. |
+| `weekly_snapshot.sh` | Snapshot → dbt seed/run → generate_stats → export_json → push `pipeline_stats.json`. Ran via crontab Sundays 9am UTC until 2026-11-29 (retired; Last.fm API paywalled). Logs to `logs/`. |
 
 ## Where the work is
 
-The pipeline (ingestion, marts, analyses, weekly automation, Power BI) is complete. The Next.js app was replaced by a static site on 2026-09-22 (Next.js preserved on the `legacy` branch); `docs/webapp-implementation-plan.md` is now history for Stages A–E. Next up: dbt model audit (drop mart/api models nothing reads) and re-verifying the size-quintile finding against the 21-week window.
+The pipeline (ingestion, marts, analyses, weekly automation, Power BI) is complete and **frozen as of 2026-11-29**: Last.fm paywalled its API, the cron job is removed, and the last snapshot is 2026-11-29. The Next.js app was replaced by a static site on 2026-09-22 (Next.js preserved on the `legacy` branch); `docs/webapp-implementation-plan.md` is now history for Stages A–E. Next up: dbt model audit (drop mart/api models nothing reads) and re-verifying the size-quintile finding against the 21-week window.

@@ -333,6 +333,6 @@ models:
       - name: window_start
         description: First snapshot date in the window (var panel_start_date).
       - name: window_end
-        description: Latest snapshot date. Advances weekly.
+        description: Latest snapshot date. Fixed at 2026-11-29 since the pipeline froze.
       - name: n_weeks
         description: Snapshots in the window.

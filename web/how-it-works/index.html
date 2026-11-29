@@ -29,7 +29,7 @@
     <!-- Architecture -->
     <section class="mb-16">
       <h2 class="text-xl font-semibold mb-4">Architecture</h2>
-      <p class="text-gray-400 mb-6">Every Sunday, cron runs the whole pipeline on one Hetzner box: Python snapshots Last.fm into Postgres, dbt models it, and a JSON export feeds this static site.</p>
+      <p class="text-gray-400 mb-6">Every Sunday from May to November 2026, cron ran the whole pipeline on one Hetzner box: Python snapshotted Last.fm into Postgres, dbt modeled it, and a JSON export fed this static site. The pipeline has been frozen since Nov 29, 2026, when Last.fm put its API behind a paywall.</p>
       <div class="space-y-3">
         <div class="bg-gray-900 border border-gray-800 rounded-lg px-4 py-3 text-sm text-gray-100 text-center">
           <img class="rounded-lg w-full h-auto" src="/img/architecture.svg" alt="Architecture diagram: Last.fm API to Python ingestion, Postgres, dbt, JSON export, and the static site served by Caddy.">
@@ -64,7 +64,7 @@
         <div>
           <h3 class="text-lg text-gray-200 font-medium mb-2">Neon vs. the JSON export layer</h3>
           <p class="text-gray-400">
-            This site originally drew from a cloud Postgres server (Neon). However, the data is small enough to live in the same cloud instance that hosts the frontend. A weekly script turns modeled Postgres data into JSON files the frontend can read directly. This is simpler, faster, and more cost-effective.
+            This site originally drew from a cloud Postgres server (Neon). However, the data is small enough to live in the same cloud instance that hosts the frontend. A weekly script turned modeled Postgres data into JSON files the frontend reads directly. This is simpler, faster, and more cost-effective.
           </p>
         </div>
 
@@ -124,7 +124,7 @@
 
   <footer class="border-t border-gray-800 px-6 py-4 mt-auto">
     <div class="max-w-4xl mx-auto text-sm text-gray-500">
-      Data from Last.fm · Updated weekly
+      Data from Last.fm · Frozen Nov 29, 2026
     </div>
   </footer>
 
