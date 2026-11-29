@@ -26,7 +26,9 @@ snapshot_agg as (
             as latest_listeners,
 
         (array_agg(playcount order by snapshot_date desc))[1]
-            as latest_playcount
+            as latest_playcount,
+
+        round(avg(listener_pct_change), 2) as avg_weekly_pct_change
 
     from snapshots
     group by artist_id
@@ -84,7 +86,17 @@ derived as (
             else                                      1
         end as size_band_sort,
 
-        {{ is_display_safe('a.artist_name') }} as is_display_safe
+        {{ is_display_safe('a.artist_name') }} as is_display_safe,
+
+        s.avg_weekly_pct_change,
+        s.latest_listeners - s.starting_listeners as total_listener_delta,
+        case 
+          when s.weeks_tracked >= 2 then round(
+            (s.latest_listeners - s.starting_listeners)::numeric / 
+            nullif(s.starting_listeners, 0) * 100, 2
+          )
+          else null
+        end as total_pct_growth
 
     from artists a
     join snapshot_agg s on a.artist_id = s.artist_id
@@ -114,7 +126,11 @@ final as (
         is_display_safe,
 
         round((percent_rank() over (order by latest_listeners))::numeric, 4)
-            as listener_percentile
+            as listener_percentile,
+
+        avg_weekly_pct_change,
+        total_listener_delta,
+        total_pct_growth
 
     from derived
 
