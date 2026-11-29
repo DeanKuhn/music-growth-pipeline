@@ -1,10 +1,3 @@
-const DATA = "/data/";
-
-async function loadJSON(file) {
-	const res = await fetch(DATA + file);
-	return res.json();
-}
-
 // 28736 -> "29k", 1500000 -> "1.5M"
 function formatK(n) {
 	if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + "M";

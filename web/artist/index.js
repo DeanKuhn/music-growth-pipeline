@@ -1,14 +1,3 @@
-const DATA = "/data/";
-
-async function loadJSON(file) {
-  const res = await fetch(DATA + file);
-  return res.json();
-}
-
-function formatNum(n) {
-  return Number(n).toLocaleString();
-}
-
 // "2026-05-10" -> "May 10". T00:00 keeps it local time so the day doesn't shift.
 function shortDate(iso) {
   return new Date(iso + "T00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
