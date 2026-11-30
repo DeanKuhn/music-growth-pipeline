@@ -29,7 +29,7 @@ The 21,707 artists tracked since 2026-05-10 (30 weeks) show the same pattern, mo
 ```mermaid
 flowchart LR
     A[Last.fm API] -->|Python| B[(Postgres)]
-    B -->|dbt staging + marts| C[(Serving layer)]
+    B -->|dbt staging → intermediate → marts| C[(Serving layer)]
     C --> D[Static site<br/>Caddy file_server]
     F[Cron<br/>weekly, retired] -.triggered.-> A
     D --> G[music.deanslist.dev]

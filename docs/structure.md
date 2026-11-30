@@ -23,7 +23,7 @@ tags                 — per-artist tags with weight. EMPTY — Stage B.
 - `chart.getTopArtists` is the current global chart only (no date param). 10,000 artists / 2,000 pages; deep pages = indie.
 - Global weekly charts don't exist — `user.getWeeklyArtistChart` is per-user only.
 
-## Current data (2026-08-03)
+## Data as of 2026-08-03 (history)
 
 - **37,436 artists**; 9,808 charted (250 in pages 1-50, 9,558 in pages 51-2000); **27,628 unranked** — seeded via genre tags or the similarity graph.
 - 15 snapshot dates 2026-04-27 → 2026-08-02; 37,435 artists have all 13 of the true weekly runs.
@@ -40,9 +40,24 @@ The first two snapshot dates are **not** weekly runs and must be excluded from a
 
 Models bound their windows with `var('series_start_date')` (per-artist series) or `var('panel_start_date')` (cross-artist comparisons), never the global min date.
 
+## dbt layers
+
+```
+lastfm sources (6) → stg_* (6 views) → int_* (3 views) → marts (4 tables) → api_* (8 tables) → export_json.py → web/data/*.json
+```
+
+| Layer | Models | Rule |
+|---|---|---|
+| staging | `stg_*` | Rename/type raw columns, keep only what downstream reads. No tests (the sources carry them). |
+| intermediate | `int_weekly_snapshots`, `int_artist_genres`, `int_artist_base` | Shared logic, computed once. `int_weekly_snapshots` is the only model that reads `var('series_start_date')`; `int_artist_base` holds every per-artist aggregate (latest/starting listeners, size band, growth). |
+| marts | `artist_growth_panel`, `genre_growth`, `genre_stats`, `artist_chart_position` | Named analysis entities at a stable grain, kept even with one consumer. `generate_stats.py` and analyses read these directly. |
+| api | `api_*` | Thin serving layer: read only int/mart models, never another api model. Exception: `api_pipeline_health` reads api models (to count what's served) and staging (raw inventory) on purpose. |
+
+`dbt run` does not drop relations for deleted models — drop them by hand on the box (Issue #10 in `docs/findings.md`).
+
 ## Portfolio stats block
 
-`pipeline/generate_stats.py` publishes `growth_by_size_quintile` from `api_growth_by_quintile` and `top_growing_artists` from `artist_growth_panel`, both on the equal-window panel (Issue #9 in `docs/findings.md`). The README's 23-week figures come from the same panel with `--vars '{panel_start_date: 2026-05-10}'`.
+`pipeline/generate_stats.py` publishes `growth_by_size_quintile` from `api_growth_by_quintile` and `top_growing_artists` from `artist_growth_panel`, both on the equal-window panel (Issue #9 in `docs/findings.md`). The README's 30-week figures come from the same panel with `--vars '{panel_start_date: 2026-05-10}'`.
 
 The earlier `growth_by_tier` block contradicted the README and was removed 2026-08-05; see Issue #1 in `docs/findings.md`. `min_page` was dropped from `top_growing_artists` at the same time.
 
@@ -60,18 +75,17 @@ Only entries with something non-obvious about them.
 | `pipeline/snapshot_artists.py` | Anchors snapshot date to current week's Sunday (`week_anchor()`); `--date YYYY-MM-DD` pins it when resuming. |
 | `pipeline/generate_stats.py` | Writes `data/pipeline_stats.json` at **repo root** via `REPO_ROOT`. deanslist.dev depends on that path. |
 | `sql/schema.sql` | Idempotent, safe to re-run. `sql/migrations/` holds one-offs meaningless on a fresh DB. |
-| `pipeline/export_json.py` | Reads the `api_*` models and writes `web/data/` (per-artist files, search index, leaderboards, genres, cohort, health). Only reader of the API layer. |
+| `pipeline/export_json.py` | Reads the `api_*` models and writes `web/data/` (per-artist files, search index, leaderboards, genres, health, growth_by_quintile). `generate_stats.py` also reads `api_growth_by_quintile` and `api_pipeline_health`. |
 | `dbt/models/api/` | Serving layer — narrow, pre-joined, pre-indexed tables. **Never export from the marts.** |
-| `dbt/models/api/api_artist_timeseries.sql` | Series starts 2026-05-10 (`var('series_start_date')`). |
+| `dbt/models/intermediate/int_weekly_snapshots.sql` | Only reader of `var('series_start_date')` (2026-05-10); owns the per-artist window columns. `api_artist_timeseries` is a pass-through of it. |
 | `dbt/macros/profanity.sql` | Reads `PROFANITY_PATTERN`. Provides `is_display_safe()` / `display_name()`; **fails build** if env var unset (override: `--vars 'allow_unfiltered_names: true'`). |
 | `dbt/models/intermediate/int_artist_base.sql` | Applies profanity macros once at source: emits `display_name` and `<id>-redacted` slug. |
 | `dbt/models/api/api_artist_similar.sql` | Symmetrises one-directional similarity edges (max score wins). 14,325 artists show neighbours vs 1,982 without. |
-| `dbt/models/api/api_leaderboard.sql` | Requires full 13-week window and ≥1,000 starting listeners. |
+| `dbt/models/api/api_leaderboard.sql` | Requires the full tracked window (max `weeks_tracked`) and ≥1,000 starting listeners. |
 | `dbt/models/api/api_pipeline_health.sql` | Freshness from `latest_snapshot_date`, not dbt run time. |
-| `dbt/models/api/api_cohort_weekly.sql` | Cohorts on `size_band`, never `tier`. Fixed panel — artists whose series starts at window's first week. |
-| `dbt/models/api/api_artist_search.sql` | Excludes unsafe artists. Index opclasses (`gin_trgm_ops`, `text_pattern_ops`) interpolated inside `columns` strings. |
+| `dbt/models/api/api_artist_search.sql` | Excludes unsafe artists. |
 | `dbt/models/api/api_genres.sql` | Left-joins `genre_growth` onto `genre_stats`. Growth columns nullable (needs ≥50 artists in `artist_growth_panel`). |
-| `web/` | Static pages + `app.js` (shared helpers) + per-page `index.js`. No server; fetches `web/data/*.json`. `styles.css` is built from `input.css` — commit the rebuilt file. |
+| `web/` | Static pages + `lib.js` (shared `loadJSON`/`formatNum`, loaded before each page script) + `app.js` (home) / per-page `index.js`. No server; fetches `web/data/*.json`. `styles.css` is built from `input.css` — commit the rebuilt file. |
 | `deploy.sh` | SSHes into Hetzner (`bibba@music.deanslist.dev`) and `git pull --ff-only`. No build or restart — Caddy serves `web/` directly. `DEPLOY_HOST` overridable. |
 | `weekly_snapshot.sh` | Snapshot → dbt seed/run → generate_stats → export_json → push `pipeline_stats.json`. Ran via crontab Sundays 9am UTC until 2026-11-29 (retired; Last.fm API paywalled). Logs to `logs/`. |
 
