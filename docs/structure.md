@@ -78,3 +78,7 @@ Only entries with something non-obvious about them.
 ## Where the work is
 
 The pipeline (ingestion, marts, analyses, weekly automation, Power BI) is complete and **frozen as of 2026-11-29**: Last.fm paywalled its API, the cron job is removed, and the last snapshot is 2026-11-29. The Next.js app was replaced by a static site on 2026-09-22 (Next.js preserved on the `legacy` branch); `docs/webapp-implementation-plan.md` is now history for Stages A–E. dbt cleanup (staging → int → marts → api → export) done 2026-11-29: shared logic lives once in `int_*`, api models read only int/mart models (except `api_pipeline_health`, by design), unused `api_cohort_weekly` dropped. Size-quintile finding re-verified on the final data 2026-11-29 (see `docs/findings.md`).
+
+Open, not scheduled:
+- Artist page: artists with < 2 weekly snapshots have a null `pct_rank_in_size_band`, and the page renders "grew faster than 0% of its peers". Hide the sentence when it's null.
+- Export trim: `export_json.py` writes ~20 columns no page reads. Biggest win is the 37k artist files: `timeseries[]` only needs `snapshot_date`, `listeners`; `similar[]` only `slug`, `display_name`, `latest_listeners`, `total_pct_growth` (already ordered by rank in SQL).
