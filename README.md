@@ -14,15 +14,15 @@ A data pipeline + dbt project + public web app built on Last.fm data, tracking l
 
 ## The Finding
 
-Across 37,430 artists measured over the same 10-week window (2026-08-09 → 2026-10-11), **median listener growth falls as starting audience size rises**, and the **smallest artists have the fattest right tail**:
+Across 37,417 artists measured over the same 17-week window (2026-08-09 → 2026-11-29, the final snapshot), **median listener growth falls as starting audience size rises**, and the **smallest artists have the fattest right tail**:
 
 | Starting-listener quintile (smallest → largest) | Q1 | Q2 | Q3 | Q4 | Q5 |
 |---|---|---|---|---|---|
-| Median growth | **0.77%** | 0.66% | 0.61% | 0.59% | 0.59% |
-| Average growth | **1.59%** | 1.26% | 1.11% | 0.93% | 0.80% |
-| P90 growth | **3.36%** | 2.91% | 2.57% | 2.02% | 1.60% |
+| Median growth | **1.44%** | 1.24% | 1.15% | 1.11% | 1.10% |
+| Average growth | **2.96%** | 2.38% | 2.10% | 1.75% | 1.50% |
+| P90 growth | **6.27%** | 5.54% | 4.87% | 3.78% | 3.02% |
 
-The 21,717 artists tracked since 2026-05-10 (23 weeks) show the same pattern, more strongly: median 3.99% → 2.45%, P90 24.56% → 5.62%. Every artist is compared over an identical window — an earlier version of this table mixed 10- and 23-week histories and reported the opposite (see Issue #9 in `docs/findings.md`). Explore the full breakdown by artist, genre, and size band on the [live site](https://music.deanslist.dev).
+The 21,707 artists tracked since 2026-05-10 (30 weeks) show the same pattern, more strongly: median 4.91% → 2.98%, P90 29.66% → 6.95%. Every artist is compared over an identical window — an earlier version of this table mixed 10- and 23-week histories and reported the opposite (see Issue #9 in `docs/findings.md`). Explore the full breakdown by artist, genre, and size band on the [live site](https://music.deanslist.dev).
 
 ## Architecture
 
