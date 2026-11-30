@@ -46,6 +46,54 @@
       <div class="space-y-3">
         <div class="bg-gray-900 border border-gray-800 rounded-lg px-4 py-3 text-sm text-gray-100 text-center">
           <img class="rounded-lg w-full h-auto" src="/img/erd.svg" alt="ERD diagram of raw Postgres tables.">
+          <!-- Legend: crow's foot line ends. Each glyph ends at a table stub on the right;
+               the symbol says how many rows of THAT table match one row at the other end. -->
+          <div class="mt-4 pt-4 border-t border-gray-800 text-left text-sm text-gray-400">
+            <p class="mb-2 text-gray-100">Reading the line ends</p>
+            <ul class="flex flex-wrap gap-x-8 gap-y-2">
+              <li class="flex items-center gap-3">
+                <svg class="shrink-0" width="60" height="16" viewBox="0 0 60 16" aria-hidden="true">
+                  <g stroke="#9ca3af" stroke-width="1.5" fill="none">
+                    <line x1="0" y1="8" x2="48" y2="8"/>
+                    <line x1="36" y1="2" x2="36" y2="14"/>
+                    <line x1="42" y1="2" x2="42" y2="14"/>
+                  </g>
+                  <rect x="48" y="1" width="11" height="14" fill="#1f2937" stroke="#0ea5e9"/>
+                </svg>
+                <span class="text-gray-100">Exactly one</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <svg class="shrink-0" width="60" height="16" viewBox="0 0 60 16" aria-hidden="true">
+                  <g stroke="#9ca3af" stroke-width="1.5" fill="none">
+                    <line x1="0" y1="8" x2="22" y2="8"/>
+                    <circle cx="26" cy="8" r="4"/>
+                    <line x1="30" y1="8" x2="48" y2="8"/>
+                    <line x1="40" y1="2" x2="40" y2="14"/>
+                  </g>
+                  <rect x="48" y="1" width="11" height="14" fill="#1f2937" stroke="#0ea5e9"/>
+                </svg>
+                <span class="text-gray-100">Zero or one</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <svg class="shrink-0" width="60" height="16" viewBox="0 0 60 16" aria-hidden="true">
+                  <g stroke="#9ca3af" stroke-width="1.5" fill="none">
+                    <line x1="0" y1="8" x2="26" y2="8"/>
+                    <circle cx="30" cy="8" r="4"/>
+                    <line x1="34" y1="8" x2="48" y2="8"/>
+                    <line x1="38" y1="8" x2="48" y2="2"/>
+                    <line x1="38" y1="8" x2="48" y2="14"/>
+                  </g>
+                  <rect x="48" y="1" width="11" height="14" fill="#1f2937" stroke="#0ea5e9"/>
+                </svg>
+                <span class="text-gray-100">Zero or many</span>
+              </li>
+            </ul>
+            <p class="mt-4">
+              Example: <span class="font-mono">artists ||──o{ artist_snapshots</span> means each snapshot belongs to exactly one artist,
+              and an artist has zero or many snapshots. The second <span class="font-mono">artists</span>–<span class="font-mono">artist_similarities</span>
+              line is zero-or-one because <span class="font-mono">similar_artist_id</span> is nullable: Last.fm returns similar artists we don't track.
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -114,7 +162,7 @@
     </section>
 
     <p class="text-sm text-gray-500">
-      <span id="redacted-count">Some</span> artist names are redacted by a regex profanity filter. If yours was caught by mistake, <a href="mailto:deankuhn@proton.me" class="text-sky-500 hover:text-gray-400">let me know</a>.
+      <span id="redacted-count">Some</span> artist names are redacted by a regex profanity filter. If yours was caught by mistake, <a href="mailto:dakuhn1138@gmail.com" class="text-sky-500 hover:text-gray-400">let me know</a>.
     </p>
     <p class="text-sky-500 py-8">
       If you made it to the bottom of this page, thanks for sticking around! You may want to check out my <a href="https://deanslist.dev" class="text-orange-500 hover:text-sky-500">other stuff</a>.
