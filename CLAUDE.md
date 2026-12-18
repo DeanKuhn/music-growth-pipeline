@@ -56,8 +56,9 @@ models by `pipeline/export_json.py`. Old Next.js app lives on the `legacy` branc
 ## Environment
 
 - Python runs in `.venv`, not system Python
-- **Postgres and dbt runs live only on the Hetzner box** (`ssh bibba@music.deanslist.dev`,
-  repo at `~/music-growth-pipeline`). Its `.env` holds `DATABASE_URL`, `LASTFM_API_KEY`,
+- **Postgres and dbt runs live only on the Hetzner box** (Dean runs them as bibba via `ssh port`;
+  Claude cannot log in as bibba and only checks via read-only `ssh hetzner-check`, see
+  `~/.claude/CLAUDE.md`, so write the commands for Dean to run; repo at `~/music-growth-pipeline`). Its `.env` holds `DATABASE_URL`, `LASTFM_API_KEY`,
   `PROFANITY_PATTERN`, `HC_PING_URL`; dbt profile is `~/.dbt/profiles.yml`; `psql` installed.
 - Local machine is for editing only: `.env` has no `DATABASE_URL`, no dbt profile, no
   `psql`. `dbt deps` works locally; `dbt build`/`run`/`test` must run on the server.
@@ -78,4 +79,4 @@ web/       Static site (index, artist/, genres/, leaderboards/, how-it-works/; d
 
 - Run Python from repo root: `python pipeline/snapshot_artists.py`
 - dbt needs `--project-dir dbt` (or `cd dbt` first)
-- Deploy: `./deploy.sh`
+- Deploy: `./deploy.sh` (Dean runs it; it needs his key passphrase)

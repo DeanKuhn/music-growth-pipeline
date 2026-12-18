@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-HOST="${DEPLOY_HOST:-bibba@music.deanslist.dev}"
+HOST="${DEPLOY_HOST:-port}"  # ~/.ssh/config alias: bibba key, passphrase, no agent
 
 echo "Deploying to $HOST..."
 
