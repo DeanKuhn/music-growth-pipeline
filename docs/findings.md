@@ -107,5 +107,19 @@ Detail behind the summaries in CLAUDE.md. Not loaded into agent context by defau
 
     **Fix:** new `int_artist_genres` sets `is_primary_genre` with `row_number()` ordered by `rank_in_genre, genre_id`, and the `genres` array uses the same order, so `genres[1]` always equals `primary_genre`. The tiebreak is deterministic, not meaningful: the lower `genre_id` wins. 23 artists changed `primary_genre` and 33 changed `genres` order. The changed primaries moved artists between genres, which shifted `pct_rank_in_genre` for 9,926 artists.
 
+14. **Open, cause unknown (found 2026-12-28).** Weekly listener growth roughly halved for every size quintile in late July 2026 and never recovered. Fixed 30-snapshot panel (n=21,707), average weekly gain in `median_index` (100 = each artist's 2026-05-10 listeners, from `sql/tableau/export_tableau.sql`):
+
+    | Weeks ending | Q1 | Q5 | Q1–Q5 gap widens by |
+    |---|---|---|---|
+    | 05-17 → 07-19 | 0.249 | 0.156 | 0.093 |
+    | 07-26 (partway) | 0.205 | 0.137 | 0.068 |
+    | 08-02 → 11-29 | 0.123 | 0.071 | 0.052 |
+
+    Example: Q1 gained 0.255 in the week ending 07-19 and 0.110 in the week ending 08-02.
+
+    **Unlikely to be the pipeline or the population.** The panel is the same artists every week, and the `snapshot_artists.py` / `lastfm.py` rewrites were committed from 2026-08-03 on, after the slowdown appeared. A change in how Last.fm counts or updates listeners would fit a simultaneous drop at every size, but this is unconfirmed.
+
+    **Impact:** the size finding holds; Q1 outgrew Q5 in every week, before and after. Don't describe the bend as artists losing momentum, and don't compare growth rates from windows on either side of it. Annotated on the Tableau line chart.
+
 ## Completed Build Log
 Stages A1-A6 of the web app (2026-07-31 → 2026-08-03): pg_trgm/unaccent extensions + 4 indexes, `tags` DDL reconciled; deduped 3,045 artist rows and extracted shared `pipeline/db.py`/`pipeline/lastfm.py`; `artist_tiers` left join and chart pages 51-499 backfilled; marts materialized as tables with `int_artist_base` built; `app_readonly` role created and verified. A4 (genre backfill via `artist.getTopTags`) was deferred to Stage B.
