@@ -54,7 +54,7 @@ The API only returns cumulative all-time stats, so the pipeline snapshotted each
 | Storage | Postgres (self-hosted) |
 | Transformation | dbt (dbt-postgres) |
 | Automation | Cron (weekly, on-server; retired 2026-11-29) |
-| Reporting | Tableau Public; Power BI (retired; not running) |
+| Reporting | Tableau Public |
 | Web app | HTML / Tailwind CSS / vanilla JS |
 | Hosting | Hetzner Cloud behind Caddy (auto-HTTPS, static file_server) |
 
