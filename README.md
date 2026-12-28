@@ -24,6 +24,14 @@ Across 37,417 artists measured over the same 16-week window (17 weekly snapshots
 
 The 21,707 artists tracked since 2026-05-10 (30 weekly snapshots) show the same pattern: median 4.91% → 2.98%, P90 29.66% → 6.95%. Listener counts only go up, so the longer window shows more total growth in every group. Every artist is compared over an identical window — an earlier version of this table mixed 10- and 23-week histories and reported the opposite (see Issue #9 in `docs/findings.md`). Explore the full breakdown by artist, genre, and size band on the [live site](https://music.deanslist.dev).
 
+<details>
+<summary><b>Screenshot: Tableau dashboard</b></summary>
+<br>
+<a href="https://public.tableau.com/app/profile/dean.kuhn/viz/SmallerartistsgrewfasteronLast_fm/Artistgrowthbysize"><img src="docs/img/tableau.png" alt="Tableau dashboard: median listener growth falls from 4.91% for the smallest artists to 2.98% for the largest, shown as bars by size group and lines by week" width="700"></a>
+<br>
+Interactive dashboard on Tableau Public: median growth by artist size and week by week, for the 21,707 artists tracked over the full 30 snapshots (2026-05-10 → 2026-11-29). Click the image to open it.
+</details>
+
 ## Architecture
 
 ```mermaid
@@ -46,7 +54,7 @@ The API only returns cumulative all-time stats, so the pipeline snapshotted each
 | Storage | Postgres (self-hosted) |
 | Transformation | dbt (dbt-postgres) |
 | Automation | Cron (weekly, on-server; retired 2026-11-29) |
-| Reporting | Power BI (retired; not running) |
+| Reporting | Tableau Public; Power BI (retired; not running) |
 | Web app | HTML / Tailwind CSS / vanilla JS |
 | Hosting | Hetzner Cloud behind Caddy (auto-HTTPS, static file_server) |
 
