@@ -14,7 +14,7 @@ A data pipeline + dbt project + public web app built on Last.fm data, tracking l
 
 ## The Finding
 
-Across 37,417 artists measured over the same 17-week window (2026-08-09 → 2026-11-29, the final snapshot), **median listener growth falls as starting audience size rises**, and the **smallest artists have the fattest right tail**:
+Across 37,417 artists measured over the same 16-week window (17 weekly snapshots, 2026-08-09 → 2026-11-29), **median listener growth falls as starting audience size rises**, and the **smallest artists have the fattest right tail**:
 
 | Starting-listener quintile (smallest → largest) | Q1 | Q2 | Q3 | Q4 | Q5 |
 |---|---|---|---|---|---|
@@ -22,7 +22,7 @@ Across 37,417 artists measured over the same 17-week window (2026-08-09 → 2026
 | Average growth | **2.96%** | 2.38% | 2.10% | 1.75% | 1.50% |
 | P90 growth | **6.27%** | 5.54% | 4.87% | 3.78% | 3.02% |
 
-The 21,707 artists tracked since 2026-05-10 (30 weeks) show the same pattern, more strongly: median 4.91% → 2.98%, P90 29.66% → 6.95%. Every artist is compared over an identical window — an earlier version of this table mixed 10- and 23-week histories and reported the opposite (see Issue #9 in `docs/findings.md`). Explore the full breakdown by artist, genre, and size band on the [live site](https://music.deanslist.dev).
+The 21,707 artists tracked since 2026-05-10 (30 weekly snapshots) show the same pattern: median 4.91% → 2.98%, P90 29.66% → 6.95%. Listener counts only go up, so the longer window shows more total growth in every group. Every artist is compared over an identical window — an earlier version of this table mixed 10- and 23-week histories and reported the opposite (see Issue #9 in `docs/findings.md`). Explore the full breakdown by artist, genre, and size band on the [live site](https://music.deanslist.dev).
 
 ## Architecture
 
@@ -52,7 +52,7 @@ The API only returns cumulative all-time stats, so the pipeline snapshotted each
 
 ## Data
 
-- **37,435 artists** — 9,808 charted (seeded from Last.fm's top 10,000), 27,628 unranked (seeded via genre tags and the similarity graph)
+- **37,435 artists** — 9,807 charted (seeded from Last.fm's top 10,000), 27,628 unranked (seeded via genre tags and the similarity graph)
 - **Weekly snapshots** from 2026-05-10 to 2026-11-29 (21.7k artists; expanded to 37.4k on 2026-08-09); frozen after that
 - Artists are classified by `size_band` (listener-count buckets from `<10k` to `1M+`), not chart position
 
@@ -70,8 +70,10 @@ web/        Static site — HTML, Tailwind CSS, vanilla JS
 
 ## Setup
 
+> Kept for reference. The seed and snapshot scripts call the Last.fm API, which is now paywalled, so a fresh clone can't rebuild the dataset without paid access. dbt also needs a `music_growth` profile in `~/.dbt/profiles.yml`.
+
 ```bash
-git clone https://github.com/your-username/music-growth-pipeline
+git clone https://github.com/DeanKuhn/music-growth-pipeline
 cd music-growth-pipeline
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
@@ -85,6 +87,8 @@ python pipeline/snapshot_artists.py
 python pipeline/seed_genre_artists.py
 python pipeline/seed_similar_artists.py
 
+dbt deps --project-dir dbt
+dbt seed --project-dir dbt
 dbt run --project-dir dbt
 ```
 
@@ -92,13 +96,13 @@ dbt run --project-dir dbt
 
 **Retired 2026-11-29.** Until then, a cron job on the Hetzner server ran every Sunday at 9 AM UTC (`weekly_snapshot.sh`):
 1. `snapshot_artists.py` — snapshots all artists
-2. `dbt run` — rebuilds all models
+2. `dbt seed` and `dbt run` — reload seeds and rebuild all models
 3. `generate_stats.py` — writes `data/pipeline_stats.json`
 4. `export_json.py` — exports serving-layer data as JSON for the static site
 5. `git push` — commits the updated stats JSON
 
 [music.deanslist.dev](https://music.deanslist.dev) is served by Caddy as a static site and shows the data from the final export (2026-11-29). Deploy with `./deploy.sh`.
 
-## What's Next
+## Possible Extensions
 
 - **Similarity network vs growth** — do smaller artists with more cross-band connections grow faster? Currently limited by sparse similarity data for the highest-growth artists

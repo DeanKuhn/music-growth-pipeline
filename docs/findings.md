@@ -22,7 +22,7 @@ Detail behind the summaries in CLAUDE.md. Not loaded into agent context by defau
   | Fixed panel, every week 05-10 → 11-29, 30 snapshots (n=21,707, starting > 0) — median | 4.91 | 4.19 | 3.59 | 3.05 | 2.98 |
   | ↳ avg / P90 | 108.75 / 29.66 | 7.25 / 17.24 | 5.21 / 10.97 | 4.27 / 8.55 | 3.65 / 6.95 |
 
-  Q4→Q5 is nearly flat in both (1.11 vs 1.10; 3.05 vs 2.98): the gradient is driven by the smaller three quintiles. Panel Q1's 108.75% average is a few tiny-start outliers — quote medians/P90, not averages. The README table (10 weeks to 2026-10-11) is now stale.
+  Q4→Q5 is nearly flat in both (1.11 vs 1.10; 3.05 vs 2.98): the gradient is driven by the smaller three quintiles. Panel Q1's 108.75% average is a few tiny-start outliers — quote medians/P90, not averages.
 - P90 growth for underground artists (9.16%) is 3x higher than mainstream (2.75%) — a fat tail of fast-movers
 - Both tiers grow ~0.2% per week in aggregate; mainstream adds more listeners in absolute terms due to larger base
 - Fastest-growing indie artists (100-400% over 7 weeks) concentrate in pages 1500+; split between viral spikes and steady acceleration
@@ -79,8 +79,6 @@ Detail behind the summaries in CLAUDE.md. Not loaded into agent context by defau
    Both equal-window cuts fall monotonically, matching the 2026-08-03 finding. Per-date counts: 21,728–21,732 artists for 05-10 → 07-26, 22,206 on 08-02, 37,431–37,435 from 08-09.
 
    **Rule:** any cross-artist growth comparison must use one shared window and require every artist to have every week in it. A minimum-weeks filter is not enough.
-
-   **Still open:** `pipeline/generate_stats.py` uses the flawed method, so `data/pipeline_stats.json` and deanslist.dev still publish the confounded numbers. The page chart should read from an equal-window model, not that query.
 10. **Resolved (2026-10-15).** dbt model audit: a stale analysis was still encoding the Issue #9 bug after the fix. `dbt/analyses/growth_by_listener_quintile.sql` bounded at 2026-05-10 but never required an artist to be present every week, which is the unequal-window method from the "flawed method" row above. Nothing ran it any more (`generate_stats.py` had moved to `api_growth_by_quintile`), but `findings.md` still said to "rerun it before republishing", so the next person to follow that advice would have republished confounded numbers.
 
     Deleted with it: `longitudinal_analysis.sql` (stale) and the three marts only it used (`listener_growth`, `artist_growth_summary`, `weekly_growth_by_size_band`), plus `artist_similarity_network` (no consumer; `api_artist_similar` builds from `stg_artist_similarities` directly, and Power BI doesn't read it). `dbt run` does not drop relations it no longer manages, so the four relations were dropped by hand on the box.
